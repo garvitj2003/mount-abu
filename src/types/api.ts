@@ -1661,6 +1661,8 @@ export interface components {
             existing_structure?: components["schemas"]["StructureType"] | null;
             /** @description Construction Floor Level */
             construction_floor?: components["schemas"]["StructureType"] | null;
+            /** @description Custom proposed construction description when construction_floor is OTHER */
+            construction_floor_other?: string | null;
             /**
              * @description Jurisdiction Zone (ULB / UIT)
              * @default ULB
@@ -1851,6 +1853,8 @@ export interface components {
             property_usage: components["schemas"]["PropertyUsageType"];
             existing_structure?: components["schemas"]["StructureType"] | null;
             construction_floor?: components["schemas"]["StructureType"] | null;
+            /** Construction Floor Other */
+            construction_floor_other?: string | null;
             jurisdiction_zone: components["schemas"]["JurisdictionZone"];
             /** Organization Name */
             organization_name?: string | null;
@@ -3903,7 +3907,7 @@ export interface components {
          * StructureType
          * @enum {string}
          */
-        StructureType: "NONE" | "FENCING" | "G" | "G+1" | "G+2" | "G+3";
+        StructureType: "NONE" | "FENCING" | "G" | "G+1" | "G+2" | "G+3" | "OTHER";
         /**
          * SuccessResponse
          * @description Generic success response.

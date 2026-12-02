@@ -29,7 +29,8 @@ export const step1Schema = z.object({
   title: z.string(),
   jurisdiction_zone: z.enum(["ULB", "UIT"] as const),
   existing_structure: z.enum(["NONE", "FENCING", "G", "G+1", "G+2", "G+3"] as const),
-  construction_floor: z.enum(["NONE", "FENCING", "G", "G+1", "G+2", "G+3"] as const),
+  construction_floor: z.enum(["NONE", "FENCING", "G", "G+1", "G+2", "G+3", "OTHER"] as const),
+  construction_floor_other: z.string().optional().nullable(),
   organization_name: z.string().optional().nullable(),
 }).superRefine((data, ctx) => {
   if (data.property_usage !== "DOMESTIC" && (!data.organization_name || !data.organization_name.trim())) {
@@ -38,6 +39,17 @@ export const step1Schema = z.object({
       message: "Organization name is required for commercial/government properties",
       path: ["organization_name"],
     });
+  }
+
+  if (data.construction_floor === "OTHER") {
+    if (!data.construction_floor_other || data.construction_floor_other.trim().length < 2) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Please specify proposed construction details (e.g., Garden, Road)",
+        path: ["construction_floor_other"],
+      });
+    }
+    return;
   }
 
   if (data.type === "NEW") {

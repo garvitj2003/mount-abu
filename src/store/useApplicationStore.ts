@@ -35,6 +35,7 @@ const initialFormData: ApplicationFormData = {
   jurisdiction_zone: "ULB",
   existing_structure: "NONE",
   construction_floor: "NONE",
+  construction_floor_other: "",
   organization_name: "",
 };
 

@@ -23,21 +23,21 @@ function getAllowedFloorOptions(type: "NEW" | "RENOVATION", existing: string) {
   const ext = existing || "NONE";
   if (type === "NEW") {
     if (ext === "NONE") {
-      return ["NONE", "FENCING", "G"];
+      return ["NONE", "FENCING", "G", "OTHER"];
     } else {
       const idx = STRUCTURE_LEVELS.indexOf(ext as any);
       if (idx !== -1 && idx < STRUCTURE_LEVELS.length - 1) {
-        return [STRUCTURE_LEVELS[idx + 1]];
+        return [STRUCTURE_LEVELS[idx + 1], "OTHER"];
       }
-      return ["NONE"];
+      return ["OTHER"];
     }
   } else {
     // type === "RENOVATION"
     const idx = STRUCTURE_LEVELS.indexOf(ext as any);
     if (idx !== -1) {
-      return STRUCTURE_LEVELS.slice(0, idx + 1);
+      return [...STRUCTURE_LEVELS.slice(0, idx + 1), "OTHER"];
     }
-    return ["NONE"];
+    return ["NONE", "OTHER"];
   }
 }
 
@@ -116,6 +116,7 @@ export default function NewApplicationPage() {
           jurisdiction_zone: app.jurisdiction_zone as any,
           existing_structure: (app.existing_structure || "NONE") as any,
           construction_floor: (app.construction_floor || "NONE") as any,
+          construction_floor_other: (app as any).construction_floor_other || "",
           organization_name: app.organization_name || "",
           is_emergency_repair: (app as any).is_emergency_repair || false,
           latitude: app.latitude ?? null,
@@ -152,6 +153,10 @@ export default function NewApplicationPage() {
 
   // Dynamic calculation for construction_floor
   useEffect(() => {
+    if (formData.construction_floor === "OTHER") {
+      return;
+    }
+
     const type = formData.type;
     const existing = formData.existing_structure || "NONE";
     let targetFloor: typeof formData.construction_floor = "NONE";
@@ -481,8 +486,8 @@ export default function NewApplicationPage() {
   };
 
   const renderStep1 = () => {
-    const canChangeFloor = formData.type === "RENOVATION" || (formData.type === "NEW" && formData.existing_structure === "NONE");
     const allowedOptions = getAllowedFloorOptions(formData.type, formData.existing_structure || "NONE");
+    const canChangeFloor = allowedOptions.length > 1;
     return (
       <div className="space-y-5">
       <div className="flex flex-col gap-1">
@@ -737,23 +742,50 @@ export default function NewApplicationPage() {
       <div className="flex flex-col gap-1">
         <div className="flex items-center gap-5">
           <label className="w-[228px] text-[12px] font-normal text-[#343434] font-onest">Proposed Construction Floor</label>
-          <div className="relative h-[34px] w-[313px]">
-            <select
-              disabled={!canChangeFloor}
-              className={`h-full w-full appearance-none rounded-lg border ${errors.construction_floor ? "border-red-500" : "border-[#D6D9DE]"} ${!canChangeFloor ? "bg-[#F0F0F0] cursor-not-allowed text-gray-500" : "bg-white text-[#343434]"} px-3 text-sm outline-none focus:border-[#0C83FF] font-onest`}
-              value={formData.construction_floor || "NONE"}
-              onChange={(e) => updateFormData({ construction_floor: e.target.value as any })}
-            >
-              {allowedOptions.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt === "NONE" ? "None" : opt === "FENCING" ? "Fencing" : opt === "G" ? "G (Ground Floor)" : opt}
-                </option>
-              ))}
-            </select>
-            <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"><Image src="/dashboard/icons/applications/chevron-down.svg" alt="down" width={10} height={6} /></div>
+          <div className="flex flex-col gap-2">
+            <div className="relative h-[34px] w-[313px]">
+              <select
+                disabled={!canChangeFloor}
+                className={`h-full w-full appearance-none rounded-lg border ${errors.construction_floor ? "border-red-500" : "border-[#D6D9DE]"} ${!canChangeFloor ? "bg-[#F0F0F0] cursor-not-allowed text-gray-500" : "bg-white text-[#343434]"} px-3 text-sm outline-none focus:border-[#0C83FF] font-onest`}
+                value={formData.construction_floor || "NONE"}
+                onChange={(e) => {
+                  const val = e.target.value as any;
+                  updateFormData({
+                    construction_floor: val,
+                    ...(val !== "OTHER" ? { construction_floor_other: "" } : {}),
+                  });
+                  if (errors.construction_floor || errors.construction_floor_other) {
+                    setErrors((prev) => ({ ...prev, construction_floor: "", construction_floor_other: "" }));
+                  }
+                }}
+              >
+                {allowedOptions.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt === "NONE" ? "None" : opt === "FENCING" ? "Fencing" : opt === "G" ? "G (Ground Floor)" : opt === "OTHER" ? "Other" : opt}
+                  </option>
+                ))}
+              </select>
+              <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"><Image src="/dashboard/icons/applications/chevron-down.svg" alt="down" width={10} height={6} /></div>
+            </div>
+
+            {formData.construction_floor === "OTHER" && (
+              <input
+                type="text"
+                placeholder="Specify construction type (e.g., Garden, Road)"
+                className={`h-[34px] w-[313px] rounded-lg border ${errors.construction_floor_other ? "border-red-500" : "border-[#D6D9DE]"} px-3 text-sm text-[#343434] outline-none placeholder:opacity-60 focus:border-[#0C83FF] font-onest`}
+                value={formData.construction_floor_other || ""}
+                onChange={(e) => {
+                  updateFormData({ construction_floor_other: e.target.value });
+                  if (errors.construction_floor_other) {
+                    setErrors((prev) => ({ ...prev, construction_floor_other: "" }));
+                  }
+                }}
+              />
+            )}
           </div>
         </div>
         {errors.construction_floor && <p className="ml-[248px] text-[10px] text-red-500">{errors.construction_floor}</p>}
+        {errors.construction_floor_other && <p className="ml-[248px] text-[10px] text-red-500">{errors.construction_floor_other}</p>}
       </div>
 
       <div className="flex flex-col gap-1">
