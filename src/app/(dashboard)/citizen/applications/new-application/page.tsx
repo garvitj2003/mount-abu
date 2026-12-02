@@ -741,7 +741,7 @@ export default function NewApplicationPage() {
 
       <div className="flex flex-col gap-1">
         <div className="flex items-center gap-5">
-          <label className="w-[228px] text-[12px] font-normal text-[#343434] font-onest">Proposed Construction Floor</label>
+          <label className="w-[228px] text-[12px] font-normal text-[#343434] font-onest">Proposed Construction</label>
           <div className="flex flex-col gap-2">
             <div className="relative h-[34px] w-[313px]">
               <select

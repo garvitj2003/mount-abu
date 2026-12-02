@@ -13,6 +13,7 @@ export function useAuthorityDashboard(filters?: {
   department_id?: number; 
   ward_id?: number;
   application_type?: string;
+  jurisdiction_zone?: string;
 }) {
   return useQuery({
     queryKey: ["dashboard-authority", filters],

@@ -145,7 +145,7 @@ const DetailsCard = ({ app }: { app: ApplicationResponse }) => {
           <div className="grid grid-cols-3 gap-5">
             <DetailItem label="Contractor Name" value={app.contractor_name} />
             <DetailItem label="Existing Structure" value={app.existing_structure} />
-            <DetailItem label="Proposed Construction Floor" value={app.construction_floor === "OTHER" ? (app.construction_floor_other || "Other") : app.construction_floor} />
+            <DetailItem label="Proposed Construction" value={app.construction_floor === "OTHER" ? (app.construction_floor_other || "Other") : app.construction_floor} />
           </div>
         </div>
       </div>

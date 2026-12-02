@@ -68,8 +68,8 @@ export const step1Schema = z.object({
         code: z.ZodIssueCode.custom,
         message:
           data.existing_structure === "NONE"
-            ? "Please select proposed construction floor (Fencing or G)"
-            : `For existing structure ${data.existing_structure}, proposed floor must be ${allowed.join(" or ")}`,
+            ? "Please select proposed construction (Fencing or G)"
+            : `For existing structure ${data.existing_structure}, proposed construction must be ${allowed.join(" or ")}`,
         path: ["construction_floor"],
       });
     }
@@ -85,7 +85,7 @@ export const step1Schema = z.object({
     if (data.construction_floor === "NONE") {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Please select the proposed construction floor",
+        message: "Please select the proposed construction",
         path: ["construction_floor"],
       });
       return;

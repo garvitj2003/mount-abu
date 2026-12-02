@@ -109,19 +109,22 @@ export default function DashboardAuthorityPage() {
 
   const role = user?.role;
   const showTypeFilter = role === "SUPERADMIN" || role === "NODAL_OFFICER" || role === "COLLECTOR";
+  const showJurisdictionFilter = role === "SUPERADMIN" || role === "COLLECTOR";
 
-  const [filters, setFilters] = useState<{ days: number; department_id: number | null; ward_id: number | null; application_type: string | null }>({
+  const [filters, setFilters] = useState<{ days: number; department_id: number | null; ward_id: number | null; application_type: string | null; jurisdiction_zone: string | null }>({
     days: 7,
     department_id: null,
     ward_id: null,
-    application_type: null
+    application_type: null,
+    jurisdiction_zone: null
   });
 
   const { data: dashboard, isLoading, error } = useAuthorityDashboard({
     days: filters.days,
     department_id: filters.department_id || undefined,
     ward_id: filters.ward_id || undefined,
-    application_type: showTypeFilter && filters.application_type ? filters.application_type : undefined
+    application_type: showTypeFilter && filters.application_type ? filters.application_type : undefined,
+    jurisdiction_zone: showJurisdictionFilter && filters.jurisdiction_zone ? filters.jurisdiction_zone : undefined
   });
 
   const { data: departments } = useDepartments();
@@ -818,6 +821,24 @@ export default function DashboardAuthorityPage() {
                     placeholder="All Construction Types"
                     triggerClassName="bg-white px-3 py-2 border-[#D6D9DE] h-auto"
                     className="w-[200px]"
+                  />
+                </>
+              )}
+
+              {showJurisdictionFilter && (
+                <>
+                  <div className="h-6 w-px bg-[#C6CAD1]" />
+                  <DropdownSelect
+                    options={[
+                      { label: "All Jurisdictions", value: "null" },
+                      { label: "ULB (Urban)", value: "ULB" },
+                      { label: "UIT (Rural)", value: "UIT" }
+                    ]}
+                    value={filters.jurisdiction_zone === null ? "null" : filters.jurisdiction_zone}
+                    onChange={(val) => setFilters(prev => ({ ...prev, jurisdiction_zone: val === "null" ? null : val as string }))}
+                    placeholder="All Jurisdictions"
+                    triggerClassName="bg-white px-3 py-2 border-[#D6D9DE] h-auto"
+                    className="w-[180px]"
                   />
                 </>
               )}

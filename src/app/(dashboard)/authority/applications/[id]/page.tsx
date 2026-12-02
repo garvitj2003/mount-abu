@@ -246,7 +246,7 @@ const Sidebar = ({ app }: { app: ApplicationResponse }) => {
         <DetailItem label="Jurisdiction" value={app.jurisdiction_zone === "ULB" ? "Urban" : app.jurisdiction_zone === "UIT" ? "Rural" : "—"} />
         <DetailItem label="Contractor Name" value={app.contractor_name} />
         <DetailItem label="Existing Structure" value={app.existing_structure} />
-        <DetailItem label="Proposed Construction Floor" value={app.construction_floor === "OTHER" ? (app.construction_floor_other || "Other") : app.construction_floor} />
+        <DetailItem label="Proposed Construction" value={app.construction_floor === "OTHER" ? (app.construction_floor_other || "Other") : app.construction_floor} />
 
         <div className="h-px w-full bg-[#D6D9DE] my-1" />
 
