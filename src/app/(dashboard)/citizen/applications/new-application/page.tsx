@@ -374,6 +374,12 @@ export default function NewApplicationPage() {
       });
 
       setErrors(newErrors);
+      setTimeout(() => {
+        const firstErrorEl = document.querySelector(".border-red-500, [data-error='true']");
+        if (firstErrorEl) {
+          firstErrorEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }, 0);
       return;
     }
 
@@ -564,9 +570,12 @@ export default function NewApplicationPage() {
         {errors.work_description && <p className="ml-[248px] text-[10px] text-red-500">{errors.work_description}</p>}
       </div>
 
-      <div className="flex items-center gap-5">
-        <label className="w-[228px] text-[12px] font-normal text-[#343434] font-onest">Contractor name</label>
-        <input type="text" placeholder="Enter contractor name" className="h-[34px] w-[313px] rounded-lg border border-[#D6D9DE] px-3 text-sm text-[#343434] outline-none placeholder:opacity-60 focus:border-[#0C83FF] font-onest" value={formData.contractor_name || ""} onChange={(e) => updateFormData({ contractor_name: e.target.value })} />
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center gap-5">
+          <label className="w-[228px] text-[12px] font-normal text-[#343434] font-onest">Contractor name</label>
+          <input type="text" placeholder="Enter contractor name" className={`h-[34px] w-[313px] rounded-lg border ${errors.contractor_name ? "border-red-500" : "border-[#D6D9DE]"} px-3 text-sm text-[#343434] outline-none placeholder:opacity-60 focus:border-[#0C83FF] font-onest`} value={formData.contractor_name || ""} onChange={(e) => { updateFormData({ contractor_name: e.target.value }); if (errors.contractor_name) setErrors((prev) => ({ ...prev, contractor_name: "" })); }} />
+        </div>
+        {errors.contractor_name && <p className="ml-[248px] text-[10px] text-red-500">{errors.contractor_name}</p>}
       </div>
 
       {formData.type === "RENOVATION" && (
@@ -769,6 +778,12 @@ export default function NewApplicationPage() {
         </div>
         {errors.ward_id && <p className="ml-[248px] text-[10px] text-red-500">{errors.ward_id}</p>}
       </div>
+
+      {Object.values(errors).some(Boolean) && (
+        <div className="ml-[248px] max-w-[313px] rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600 font-onest">
+          Please fix the highlighted fields above before proceeding.
+        </div>
+      )}
 
       <div className="flex items-center gap-5 pt-5">
         <div className="w-[228px]" />
@@ -994,7 +1009,13 @@ export default function NewApplicationPage() {
           </div>
         ))}
 
-        <div className="flex items-center gap-5 pt-5">
+        {Object.values(errors).some(Boolean) && (
+        <div className="ml-[248px] max-w-[313px] rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600 font-onest">
+          Please fix the highlighted fields above before proceeding.
+        </div>
+      )}
+
+      <div className="flex items-center gap-5 pt-5">
           <div className="w-[228px]" />
 
           <div className="flex w-[321px] justify-between gap-5">
