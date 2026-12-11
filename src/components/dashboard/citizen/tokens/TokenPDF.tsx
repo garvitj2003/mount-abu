@@ -11,24 +11,31 @@ interface TokenPDFProps {
 }
 
 const TokenPDF: React.FC<TokenPDFProps> = ({ token, componentRef }) => {
+  const parseUtcDate = (dateStr: string) => {
+    const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(dateStr);
+    return new Date(hasTimezone ? dateStr : `${dateStr}Z`);
+  };
+
   const formatDate = (dateStr?: string | null) => {
     if (!dateStr) return "—";
-    return new Date(dateStr).toLocaleDateString('en-GB', {
+    return parseUtcDate(dateStr).toLocaleDateString('en-GB', {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
+      timeZone: 'Asia/Kolkata',
     });
   };
 
   const formatDateTime = (dateStr?: string | null) => {
     if (!dateStr) return "—";
-    return new Date(dateStr).toLocaleString('en-GB', {
+    return parseUtcDate(dateStr).toLocaleString('en-GB', {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
       hour12: true,
+      timeZone: 'Asia/Kolkata',
     }).toUpperCase();
   };
 
